@@ -18,15 +18,25 @@
       <h1>THE ISLAND<br/><span>IS YOURS TO EXPLORE.</span></h1>
       <p class="intro">Explore a luminous island, discover crystal energy, and test the first movement systems.</p>
       <button id="play" class="primary">ENTER THE ISLAND <span>→</span></button>
-      <p class="hint">WASD to move · Drag to look · Space to jump · Walk near crystals to collect</p>
+      <p class="hint">WASD move · Shift sprint · Drag to look · Space jump · Collect crystals</p>
     </section>
     <div id="hud" class="hud hidden">
       <div class="brand small">CRYSTAL<span>STRIKE</span></div>
       <div class="stats"><div><small>CRYSTALS</small><strong id="crystal-count">00</strong></div><div><small>STATUS</small><strong class="online">EXPLORING</strong></div></div>
+      <button id="pause" class="pause-button">Ⅱ</button>
       <div id="toast" class="toast"></div>
       <div class="crosshair">+</div>
       <div class="help">WASD MOVE <b>·</b> SPACE JUMP <b>·</b> E COLLECT <b>·</b> DRAG TO LOOK</div>
     </div>
+    <section id="pause-menu" class="overlay hidden">
+      <div class="brand">CRYSTAL<span>STRIKE</span></div>
+      <p class="eyebrow">SESSION PAUSED</p>
+      <h1>TAKE A <span>BREATHER.</span></h1>
+      <button id="resume" class="primary">RESUME GAME <span>→</span></button>
+      <button id="restart" class="secondary">RESTART SESSION</button>
+      <button id="main-menu" class="secondary">MAIN MENU</button>
+      <p class="hint">Press ESC to resume or pause.</p>
+    </section>
     <div id="mobile-controls" class="mobile-controls hidden">
       <div id="joystick" class="joystick"><div id="stick"></div></div>
       <button id="jump" class="touch-button">JUMP</button>
