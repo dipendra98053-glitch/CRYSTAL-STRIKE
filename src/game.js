@@ -133,12 +133,8 @@ try {
   }
 
   function startGame() {
-    started = true; paused = false; eliminated = false;
-    document.querySelector("#eliminated").classList.add("hidden");
-    zoneElapsed = 0; zoneRadius = zoneStartRadius; playerHealth = 100;
-    zoneRing.scale.set(zoneRadius / zoneStartRadius, zoneRadius / zoneStartRadius, 1);
-    healthFill.style.width = "100%"; healthValue.textContent = "100%";
-    zoneStatus.textContent = "SAFE ZONE · 03:00";
+    started = true; paused = false;
+    resetSession();
     menu.classList.add("hidden"); document.querySelector("#pause-menu").classList.add("hidden"); hud.classList.remove("hidden");
     if (matchMedia("(pointer: coarse)").matches) mobileControls.classList.remove("hidden");
     notify("WELCOME TO CRYSTAL ISLAND");
@@ -185,7 +181,7 @@ try {
   document.querySelector("#main-menu").addEventListener("click", () => {
     setPaused(false); started = false; hud.classList.add("hidden"); mobileControls.classList.add("hidden"); menu.classList.remove("hidden");
   });
-  addEventListener("keydown", e => { if (e.code === "Escape") setPaused(!paused); });
+  addEventListener("keydown", e => { if (e.code === "Escape" && !eliminated) setPaused(!paused); });
   addEventListener("keydown", e => { keys.add(e.code); if (e.code === "Space") jumpQueued = true; });
   addEventListener("keyup", e => keys.delete(e.code));
   renderer.domElement.addEventListener("pointerdown", e => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
