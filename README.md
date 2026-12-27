@@ -15,13 +15,14 @@ This is an early exploration prototype. It is **not yet an online multiplayer ga
 
 ## Run locally
 
-The project uses Three.js from a CDN and native JavaScript modules. From the repository folder, start a local web server:
+The project uses Three.js and Vite. Install Node.js 20 or newer, then run:
 
 ```bash
-python -m http.server 8000
+npm install
+npm run dev
 ```
 
-Then open http://localhost:8000 in a modern browser. You need an internet connection to load the Three.js module and Google Fonts.
+Open the local URL printed by Vite. To create and preview a production build, run `npm run build` and then `npm run preview`. Google Fonts are loaded online; the game itself is bundled with Three.js.
 
 ## Controls
 
