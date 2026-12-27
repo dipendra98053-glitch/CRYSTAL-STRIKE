@@ -20,3 +20,14 @@ h1{font:900 clamp(42px,6.2vw,84px)/.88 'Barlow Condensed',sans-serif;letter-spac
 .pause-button{position:absolute;right:24px;top:90px;pointer-events:auto;width:42px;height:42px;border:1px solid #9befff88;background:#0b2639bb;color:#dffaff;font:20px Orbitron,sans-serif;cursor:pointer}.secondary{margin-top:12px;background:#0c2638aa;border:1px solid #7bdff477;color:#dffaff;padding:12px 24px;min-width:210px;font:700 11px Orbitron,sans-serif;letter-spacing:.12em;cursor:pointer}.secondary:hover,.pause-button:hover{background:#1c5970}
 @media(max-width:850px){.lobby{padding:16px 20px}.nav{gap:14px}.nav span{font-size:9px}.season-card{width:210px;margin:0}.lobby-content{gap:12px}.lobby-copy{width:65%}}
 @media(max-width:620px){.topbar{height:55px}.nav{display:none}.profile{padding:7px 10px}.lobby-content{align-items:flex-start;justify-content:center;flex-direction:column}.lobby-copy{width:100%;padding:10px 0}.season-card{display:none}.intro{margin:14px 0 18px}.mode-panel{padding-left:12px}.mode{padding:9px 7px}.mode span{font-size:14px}.mode small{font-size:7px}.mode-options{gap:5px}.primary{padding:13px 17px;font-size:10px}.lobby-footer{font-size:7px}.lobby-footer span:last-child{display:none}.hud{padding:14px}.stats{right:14px;top:14px}.help{display:none}.pause-button{right:14px;top:78px;width:38px;height:38px}}
+
+
+.survival-panel{position:absolute;left:24px;bottom:22px;width:220px;padding:12px 14px;background:linear-gradient(135deg,#061827d9,#0b2a3bc9);border:1px solid #9beaff55;box-shadow:0 8px 28px #0006;backdrop-filter:blur(8px)}
+.vitals-heading{display:flex;align-items:center;justify-content:space-between}
+.vitals-heading small,.vitals-heading strong{font:700 10px Orbitron,sans-serif;letter-spacing:.14em}
+.vitals-heading small{color:#a4c1ce}.vitals-heading strong{color:#8cf5ff;font-size:13px}
+.health-track{height:7px;margin-top:8px;background:#28424e;border:1px solid #6c9aaa55;overflow:hidden}
+.health-track i{display:block;width:100%;height:100%;background:linear-gradient(90deg,#4be0b2,#9af7d4);box-shadow:0 0 12px #4be0b288;transition:width .15s}
+.survival-panel p{margin:9px 0 0;color:#8ceeff;font:700 9px Orbitron,sans-serif;letter-spacing:.1em}
+.result-copy{max-width:330px;line-height:1.5;color:#b6cbd4}
+@media(max-width:620px){.survival-panel{left:14px;bottom:14px;width:175px;padding:9px 11px}.survival-panel p{font-size:8px}.vitals-heading small{font-size:9px}}
