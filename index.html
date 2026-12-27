@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#07111f" />
+  <meta name="description" content="CRYSTAL STRIKE — a crystal-powered 3D multiplayer game prototype." />
+  <title>CRYSTAL STRIKE</title>
+  <link rel="stylesheet" href="./src/style.css" />
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+  </script>
+</head>
+<body>
+  <main id="game">
+    <div id="loading" class="overlay"><div class="loader"></div><p>BUILDING THE ISLAND</p></div>
+    <section id="menu" class="overlay menu hidden">
+      <div class="brand">CRYSTAL<span>STRIKE</span></div>
+      <p class="eyebrow">FIRST PLAYABLE PROTOTYPE</p>
+      <h1>THE ISLAND<br/><span>IS YOURS TO EXPLORE.</span></h1>
+      <p class="intro">Explore a luminous island, discover crystal energy, and test the first movement systems.</p>
+      <button id="play" class="primary">ENTER THE ISLAND <span>→</span></button>
+      <p class="hint">WASD to move · Mouse to look · Space to jump · E to collect</p>
+    </section>
+    <div id="hud" class="hud hidden">
+      <div class="brand small">CRYSTAL<span>STRIKE</span></div>
+      <div class="stats"><div><small>CRYSTALS</small><strong id="crystal-count">00</strong></div><div><small>STATUS</small><strong class="online">EXPLORING</strong></div></div>
+      <div id="toast" class="toast"></div>
+      <div class="crosshair">+</div>
+      <div class="help">WASD MOVE <b>·</b> SPACE JUMP <b>·</b> E COLLECT <b>·</b> DRAG TO LOOK</div>
+    </div>
+    <div id="mobile-controls" class="mobile-controls hidden">
+      <div id="joystick" class="joystick"><div id="stick"></div></div>
+      <button id="jump" class="touch-button">JUMP</button>
+    </div>
+    <div id="error" class="error hidden"></div>
+  </main>
+  <script type="module" src="./src/game.js"></script>
+</body>
+</html>
