@@ -9,9 +9,12 @@ A browser-first 3D game prototype and the foundation for a larger cross-platform
 - Keyboard movement (WASD / arrow keys), jump (Space), and drag-to-look camera.
 - Touch joystick and jump button on mobile-sized touch devices.
 - Collectible energy crystals and live HUD counter.
+- Contracting safe-zone boundary with a three-minute survival timer.
+- Player vitality system; staying outside the safe zone drains health.
+- Redeploy and return-to-lobby flow after a survival failure.
 - Responsive start screen and interface.
 
-This is an early exploration prototype. It is **not yet an online multiplayer game** and does not yet include accounts, matchmaking, combat systems, vehicles, persistent inventory, or cross-device progression.
+This is an early playable survival prototype. It is **not yet an online multiplayer game** and does not yet include accounts, matchmaking, combat systems, vehicles, persistent inventory, or cross-device progression.
 
 ## Run locally
 
@@ -32,6 +35,7 @@ Open the local URL printed by Vite. To create and preview a production build, ru
 | Jump | Space | Jump button |
 | Look | Drag the scene | Drag the scene |
 | Collect | Walk close to a crystal | Walk close to a crystal |
+| Survive | Stay inside the glowing safe-zone ring | Stay inside the glowing safe-zone ring |
 
 ## Planned development stages
 
