@@ -51,12 +51,12 @@ try {
 
   // The luminous boundary marks the current safe area and contracts during a session.
   const zoneRing = new THREE.Mesh(
-    new THREE.TorusGeometry(1, .13, 10, 180),
+    new THREE.TorusGeometry(38, .13, 10, 180),
     new THREE.MeshBasicMaterial({ color: 0x65efff, transparent: true, opacity: .78, depthWrite: false })
   );
   zoneRing.rotation.x = Math.PI / 2;
   zoneRing.position.y = .12;
-  zoneRing.scale.setScalar(38);
+  zoneRing.scale.set(1, 1, 1);
   scene.add(zoneRing);
 
   // Crystal-blue river pool.
@@ -136,7 +136,7 @@ try {
     started = true; paused = false; eliminated = false;
     document.querySelector("#eliminated").classList.add("hidden");
     zoneElapsed = 0; zoneRadius = zoneStartRadius; playerHealth = 100;
-    zoneRing.scale.setScalar(zoneRadius);
+    zoneRing.scale.set(zoneRadius / zoneStartRadius, zoneRadius / zoneStartRadius, 1);
     healthFill.style.width = "100%"; healthValue.textContent = "100%";
     zoneStatus.textContent = "SAFE ZONE · 03:00";
     menu.classList.add("hidden"); document.querySelector("#pause-menu").classList.add("hidden"); hud.classList.remove("hidden");
@@ -164,7 +164,7 @@ try {
     player.position.set(0, 0, 5); player.rotation.set(0, 0, 0);
     crystals = 0; countEl.textContent = "00";
     zoneElapsed = 0; zoneRadius = zoneStartRadius; playerHealth = 100; eliminated = false;
-    zoneRing.scale.setScalar(zoneRadius);
+    zoneRing.scale.set(zoneRadius / zoneStartRadius, zoneRadius / zoneStartRadius, 1);
     healthFill.style.width = "100%"; healthValue.textContent = "100%";
     zoneStatus.textContent = "SAFE ZONE · 03:00";
     document.querySelector("#eliminated").classList.add("hidden");
@@ -220,7 +220,7 @@ try {
       zoneElapsed = Math.min(zoneDuration, zoneElapsed + dt);
       const zoneProgress = zoneElapsed / zoneDuration;
       zoneRadius = THREE.MathUtils.lerp(zoneStartRadius, zoneEndRadius, zoneProgress);
-      zoneRing.scale.setScalar(zoneRadius);
+      zoneRing.scale.set(zoneRadius / zoneStartRadius, zoneRadius / zoneStartRadius, 1);
       zoneRing.material.opacity = .62 + Math.sin(t * 2.4) * .12;
       const remaining = Math.max(0, Math.ceil(zoneDuration - zoneElapsed));
       const minutes = Math.floor(remaining / 60).toString().padStart(2, "0");
