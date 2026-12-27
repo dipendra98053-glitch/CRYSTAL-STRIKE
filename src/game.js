@@ -123,6 +123,13 @@ try {
     notify("WELCOME TO CRYSTAL ISLAND");
   }
   document.querySelector("#play").addEventListener("click", startGame);
+  // Deployment cards are selectable; they are lobby UI only until matchmaking is implemented.
+  document.querySelectorAll(".mode").forEach(button => {
+    button.addEventListener("click", () => {
+      document.querySelectorAll(".mode").forEach(item => item.classList.remove("active"));
+      button.classList.add("active");
+    });
+  });
   const pauseMenu = document.querySelector("#pause-menu");
   function setPaused(value) {
     if (!started) return;
