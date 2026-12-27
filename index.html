@@ -50,6 +50,11 @@
       <button id="pause" class="pause-button">Ⅱ</button>
       <div id="toast" class="toast"></div>
       <div class="crosshair">+</div>
+      <section class="survival-panel" aria-label="Survival status">
+        <div class="vitals-heading"><small>VITALS</small><strong id="health-value">100%</strong></div>
+        <div class="health-track"><i id="health-fill"></i></div>
+        <p id="zone-status">SAFE ZONE · 03:00</p>
+      </section>
       <div class="help">WASD MOVE <b>·</b> SHIFT SPRINT <b>·</b> SPACE JUMP <b>·</b> DRAG TO LOOK</div>
     </div>
     <section id="pause-menu" class="overlay hidden">
@@ -60,6 +65,14 @@
       <button id="restart" class="secondary">RESTART TRAINING</button>
       <button id="main-menu" class="secondary">RETURN TO LOBBY</button>
       <p class="hint">Press ESC to resume or pause.</p>
+    </section>
+    <section id="eliminated" class="overlay hidden">
+      <div class="brand">CRYSTAL<span>STRIKE</span></div>
+      <p class="eyebrow">SHARDFALL // FIELD REPORT</p>
+      <h1>ZONE <span>OVERRUN.</span></h1>
+      <p class="result-copy">Your operator ran out of vitality outside the safe zone.</p>
+      <button id="retry" class="primary">REDEPLOY <span>↻</span></button>
+      <button id="exit-match" class="secondary">RETURN TO LOBBY</button>
     </section>
     <div id="mobile-controls" class="mobile-controls hidden">
       <div id="joystick" class="joystick"><div id="stick"></div></div>
