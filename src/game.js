@@ -49,6 +49,16 @@ try {
   const water = new THREE.Mesh(new THREE.CircleGeometry(110, 96), new THREE.MeshPhysicalMaterial({ color: 0x248ba7, roughness: .16, metalness: .28, transparent: true, opacity: .88, clearcoat: 1, clearcoatRoughness: .08 }));
   water.rotation.x = -Math.PI / 2; water.position.y = -8.7; scene.add(water);
 
+  // The luminous boundary marks the current safe area and contracts during a session.
+  const zoneRing = new THREE.Mesh(
+    new THREE.TorusGeometry(1, .13, 10, 180),
+    new THREE.MeshBasicMaterial({ color: 0x65efff, transparent: true, opacity: .78, depthWrite: false })
+  );
+  zoneRing.rotation.x = Math.PI / 2;
+  zoneRing.position.y = .12;
+  zoneRing.scale.setScalar(38);
+  scene.add(zoneRing);
+
   // Crystal-blue river pool.
   const pool = new THREE.Mesh(new THREE.CircleGeometry(8, 48), new THREE.MeshPhysicalMaterial({ color: 0x29d5ee, roughness: .12, metalness: .2, transparent: true, opacity: .82, clearcoat: 1 }));
   pool.rotation.x = -Math.PI / 2; pool.position.set(10, -.28, -8); scene.add(pool);
@@ -108,6 +118,11 @@ try {
 
   const keys = new Set();
   let started = false, paused = false, yaw = 0, pitch = .18, crystals = 0, verticalVelocity = 0, grounded = true;
+  let zoneElapsed = 0, zoneRadius = 38, playerHealth = 100, eliminated = false;
+  const zoneDuration = 180, zoneStartRadius = 38, zoneEndRadius = 12;
+  const healthFill = document.querySelector("#health-fill");
+  const healthValue = document.querySelector("#health-value");
+  const zoneStatus = document.querySelector("#zone-status");
   let dragging = false, lastX = 0, lastY = 0, joystick = { x: 0, y: 0 }, jumpQueued = false;
   const countEl = document.querySelector("#crystal-count");
   const toast = document.querySelector("#toast");
@@ -118,7 +133,13 @@ try {
   }
 
   function startGame() {
-    started = true; paused = false; menu.classList.add("hidden"); document.querySelector("#pause-menu").classList.add("hidden"); hud.classList.remove("hidden");
+    started = true; paused = false; eliminated = false;
+    document.querySelector("#eliminated").classList.add("hidden");
+    zoneElapsed = 0; zoneRadius = zoneStartRadius; playerHealth = 100;
+    zoneRing.scale.setScalar(zoneRadius);
+    healthFill.style.width = "100%"; healthValue.textContent = "100%";
+    zoneStatus.textContent = "SAFE ZONE · 03:00";
+    menu.classList.add("hidden"); document.querySelector("#pause-menu").classList.add("hidden"); hud.classList.remove("hidden");
     if (matchMedia("(pointer: coarse)").matches) mobileControls.classList.remove("hidden");
     notify("WELCOME TO CRYSTAL ISLAND");
   }
@@ -139,14 +160,30 @@ try {
   }
   document.querySelector("#pause").addEventListener("click", () => setPaused(true));
   document.querySelector("#resume").addEventListener("click", () => setPaused(false));
-  document.querySelector("#restart").addEventListener("click", () => {
+  function resetSession() {
     player.position.set(0, 0, 5); player.rotation.set(0, 0, 0);
     crystals = 0; countEl.textContent = "00";
+    zoneElapsed = 0; zoneRadius = zoneStartRadius; playerHealth = 100; eliminated = false;
+    zoneRing.scale.setScalar(zoneRadius);
+    healthFill.style.width = "100%"; healthValue.textContent = "100%";
+    zoneStatus.textContent = "SAFE ZONE · 03:00";
+    document.querySelector("#eliminated").classList.add("hidden");
     pickups.forEach(p => { p.active = true; scene.add(p.mesh); scene.add(p.glow); });
-    setPaused(false); notify("SESSION RESTARTED");
+  }
+  document.querySelector("#restart").addEventListener("click", () => {
+    resetSession(); setPaused(false); notify("SESSION RESTARTED");
+  });
+  document.querySelector("#retry").addEventListener("click", () => {
+    resetSession(); started = true; paused = false; hud.classList.remove("hidden");
+    if (matchMedia("(pointer: coarse)").matches) mobileControls.classList.remove("hidden");
+    notify("REDEPLOYED · GOOD LUCK");
+  });
+  document.querySelector("#exit-match").addEventListener("click", () => {
+    resetSession(); started = false; paused = false; hud.classList.add("hidden");
+    mobileControls.classList.add("hidden"); menu.classList.remove("hidden");
   });
   document.querySelector("#main-menu").addEventListener("click", () => {
-    setPaused(false); started = false; hud.classList.add("hidden"); menu.classList.remove("hidden");
+    setPaused(false); started = false; hud.classList.add("hidden"); mobileControls.classList.add("hidden"); menu.classList.remove("hidden");
   });
   addEventListener("keydown", e => { if (e.code === "Escape") setPaused(!paused); });
   addEventListener("keydown", e => { keys.add(e.code); if (e.code === "Space") jumpQueued = true; });
@@ -180,6 +217,24 @@ try {
     const dt = Math.min(clock.getDelta(), .04), t = clock.elapsedTime;
     pickups.forEach((p,i) => { if(p.active){p.mesh.rotation.y += dt*.9;p.mesh.position.y=1.25+Math.sin(t*2+i)*.18;p.glow.intensity=1.8+Math.sin(t*3+i)*.45;} });
     if (started && !paused) {
+      zoneElapsed = Math.min(zoneDuration, zoneElapsed + dt);
+      const zoneProgress = zoneElapsed / zoneDuration;
+      zoneRadius = THREE.MathUtils.lerp(zoneStartRadius, zoneEndRadius, zoneProgress);
+      zoneRing.scale.setScalar(zoneRadius);
+      zoneRing.material.opacity = .62 + Math.sin(t * 2.4) * .12;
+      const remaining = Math.max(0, Math.ceil(zoneDuration - zoneElapsed));
+      const minutes = Math.floor(remaining / 60).toString().padStart(2, "0");
+      const seconds = (remaining % 60).toString().padStart(2, "0");
+      zoneStatus.textContent = "SAFE ZONE · " + minutes + ":" + seconds;
+      const outsideZone = Math.hypot(player.position.x, player.position.z) > zoneRadius;
+      if (outsideZone) playerHealth = Math.max(0, playerHealth - 8 * dt);
+      healthFill.style.width = playerHealth + "%";
+      healthValue.textContent = Math.ceil(playerHealth) + "%";
+      if (playerHealth <= 0 && !eliminated) {
+        eliminated = true; paused = true;
+        document.querySelector("#eliminated").classList.remove("hidden");
+        mobileControls.classList.add("hidden");
+      }
       let forward = (keys.has("KeyW") || keys.has("ArrowUp") ? 1 : 0) - (keys.has("KeyS") || keys.has("ArrowDown") ? 1 : 0) - joystick.y;
       let side = (keys.has("KeyD") || keys.has("ArrowRight") ? 1 : 0) - (keys.has("KeyA") || keys.has("ArrowLeft") ? 1 : 0) + joystick.x;
       const input = new THREE.Vector2(side, forward);
