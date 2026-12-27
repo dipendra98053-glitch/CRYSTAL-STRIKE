@@ -86,6 +86,14 @@ try {
   visor.position.set(0, 2.2, -.29); player.add(visor);
   const pack = new THREE.Mesh(new THREE.BoxGeometry(.58, .7, .25), mat(0x102431, .45, .5));
   pack.position.set(0, 1.35, .48); player.add(pack);
+  const limbMat = mat(0x142b3b, .5, .25);
+  function makeLimb(x, y, length, width) {
+    const pivot = new THREE.Group(); pivot.position.set(x, y, 0);
+    const mesh = new THREE.Mesh(new THREE.CapsuleGeometry(width, length, 4, 8), limbMat);
+    mesh.position.y = -length * .42; mesh.castShadow = true; pivot.add(mesh); player.add(pivot); return pivot;
+  }
+  const leftLeg = makeLimb(-.2, .78, .72, .17), rightLeg = makeLimb(.2, .78, .72, .17);
+  const leftArm = makeLimb(-.57, 1.72, .62, .13), rightArm = makeLimb(.57, 1.72, .62, .13);
   player.position.set(0, 0, 5); scene.add(player);
 
   const pickups = [];
@@ -99,7 +107,7 @@ try {
   }
 
   const keys = new Set();
-  let started = false, yaw = 0, pitch = .18, crystals = 0, verticalVelocity = 0, grounded = true;
+  let started = false, paused = false, yaw = 0, pitch = .18, crystals = 0, verticalVelocity = 0, grounded = true;
   let dragging = false, lastX = 0, lastY = 0, joystick = { x: 0, y: 0 }, jumpQueued = false;
   const countEl = document.querySelector("#crystal-count");
   const toast = document.querySelector("#toast");
@@ -110,11 +118,30 @@ try {
   }
 
   function startGame() {
-    started = true; menu.classList.add("hidden"); hud.classList.remove("hidden");
+    started = true; paused = false; menu.classList.add("hidden"); document.querySelector("#pause-menu").classList.add("hidden"); hud.classList.remove("hidden");
     if (matchMedia("(pointer: coarse)").matches) mobileControls.classList.remove("hidden");
     notify("WELCOME TO CRYSTAL ISLAND");
   }
   document.querySelector("#play").addEventListener("click", startGame);
+  const pauseMenu = document.querySelector("#pause-menu");
+  function setPaused(value) {
+    if (!started) return;
+    paused = value; pauseMenu.classList.toggle("hidden", !paused);
+    if (paused) mobileControls.classList.add("hidden");
+    else if (matchMedia("(pointer: coarse)").matches) mobileControls.classList.remove("hidden");
+  }
+  document.querySelector("#pause").addEventListener("click", () => setPaused(true));
+  document.querySelector("#resume").addEventListener("click", () => setPaused(false));
+  document.querySelector("#restart").addEventListener("click", () => {
+    player.position.set(0, 0, 5); player.rotation.set(0, 0, 0);
+    crystals = 0; countEl.textContent = "00";
+    pickups.forEach(p => { p.active = true; scene.add(p.mesh); scene.add(p.glow); });
+    setPaused(false); notify("SESSION RESTARTED");
+  });
+  document.querySelector("#main-menu").addEventListener("click", () => {
+    setPaused(false); started = false; hud.classList.add("hidden"); menu.classList.remove("hidden");
+  });
+  addEventListener("keydown", e => { if (e.code === "Escape") setPaused(!paused); });
   addEventListener("keydown", e => { keys.add(e.code); if (e.code === "Space") jumpQueued = true; });
   addEventListener("keyup", e => keys.delete(e.code));
   renderer.domElement.addEventListener("pointerdown", e => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
@@ -145,17 +172,26 @@ try {
     requestAnimationFrame(animate);
     const dt = Math.min(clock.getDelta(), .04), t = clock.elapsedTime;
     pickups.forEach((p,i) => { if(p.active){p.mesh.rotation.y += dt*.9;p.mesh.position.y=1.25+Math.sin(t*2+i)*.18;p.glow.intensity=1.8+Math.sin(t*3+i)*.45;} });
-    if (started) {
+    if (started && !paused) {
       let forward = (keys.has("KeyW") || keys.has("ArrowUp") ? 1 : 0) - (keys.has("KeyS") || keys.has("ArrowDown") ? 1 : 0) - joystick.y;
       let side = (keys.has("KeyD") || keys.has("ArrowRight") ? 1 : 0) - (keys.has("KeyA") || keys.has("ArrowLeft") ? 1 : 0) + joystick.x;
       const input = new THREE.Vector2(side, forward);
       if(input.length()>1) input.normalize();
       const direction = new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));
       const right = new THREE.Vector3(direction.z,0,-direction.x);
-      player.position.addScaledVector(direction, input.y * 8 * dt);
-      player.position.addScaledVector(right, input.x * 8 * dt);
-      player.position.x = THREE.MathUtils.clamp(player.position.x,-39,39);
-      player.position.z = THREE.MathUtils.clamp(player.position.z,-39,39);
+      const sprinting = keys.has("ShiftLeft") || keys.has("ShiftRight");
+      const moveSpeed = sprinting ? 12 : 8;
+      player.position.addScaledVector(direction, input.y * moveSpeed * dt);
+      player.position.addScaledVector(right, input.x * moveSpeed * dt);
+      const moving = input.length() > .05;
+      const stride = moving ? Math.sin(t * (sprinting ? 14 : 9)) : 0;
+      leftLeg.rotation.x = stride * .62; rightLeg.rotation.x = -stride * .62;
+      leftArm.rotation.x = -stride * .42; rightArm.rotation.x = stride * .42;
+      body.position.y = 1.25 + (moving && grounded ? Math.abs(stride) * .055 : 0);
+      const edge = Math.hypot(player.position.x, player.position.z);
+      if (edge > 40) { player.position.x *= 40 / edge; player.position.z *= 40 / edge; }
+      player.position.x = THREE.MathUtils.clamp(player.position.x,-40,40);
+      player.position.z = THREE.MathUtils.clamp(player.position.z,-40,40);
       if(input.length()>.05) player.rotation.y = Math.atan2(input.x, input.y) + yaw;
       if(jumpQueued && grounded){verticalVelocity=7.5;grounded=false;} jumpQueued=false;
       verticalVelocity -= 18*dt; player.position.y += verticalVelocity*dt;
@@ -167,7 +203,7 @@ try {
       for(const p of pickups) if(p.active && player.position.distanceTo(p.mesh.position)<2.1){
         p.active=false;scene.remove(p.mesh);scene.remove(p.glow);crystals++;countEl.textContent=String(crystals).padStart(2,"0");notify("CRYSTAL ENERGY +1");
       }
-    } else {
+    } else if (!started) {
       camera.position.set(Math.sin(t*.08)*24,13,Math.cos(t*.08)*24);camera.lookAt(0,0,0);
     }
     renderer.render(scene,camera);
